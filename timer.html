@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>⏳ 키즈 도착 타이머</title>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Jua', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #89f7fe 0%, #66a6ff 100%);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.5s ease;
+        }
+
+        /* --- Shared Styles --- */
+        .btn-back-floating {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            color: #555;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            text-decoration: none;
+            /* Link reset */
+        }
+
+        .btn-back-floating:active {
+            transform: scale(0.95);
+        }
+
+        /* Setup Screen */
+        #setupScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .input-group {
+            margin-bottom: 30px;
+            width: 100%;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            font-size: 1.5rem;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        input[type="time"] {
+            font-size: 2.5rem;
+            padding: 10px;
+            border: 3px solid #66a6ff;
+            border-radius: 15px;
+            width: 80%;
+            text-align: center;
+            font-family: 'Jua';
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+            max-width: 400px;
+        }
+
+        .mode-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 3px solid #ddd;
+            background: #fff;
+            font-size: 2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .mode-btn.selected {
+            border-color: #66a6ff;
+            background: #e3f2fd;
+            transform: scale(1.1);
+        }
+
+        .btn-start {
+            width: 90%;
+            max-width: 400px;
+            padding: 20px;
+            font-size: 1.8rem;
+            font-family: 'Jua';
+            background: #66a6ff;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Timer Screen */
+        #timerScreen {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .sky {
+            flex: 1;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .status-text {
+            position: absolute;
+            top: 20px;
+            width: 100%;
+            text-align: center;
+            color: #fff;
+            z-index: 10;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-size: 1.5rem;
+        }
+
+        .time-left {
+            font-size: 3rem;
+        }
+
+        .cloud {
+            position: absolute;
+            font-size: 5rem;
+            opacity: 0.8;
+            animation: moveCloud 20s linear infinite;
+        }
+
+        @keyframes moveCloud {
+            from {
+                transform: translateX(110vw);
+            }
+
+            to {
+                transform: translateX(-50vw);
+            }
+        }
+
+        /* --- THEMES --- */
+        /* Default Road */
+        .road-container {
+            height: 40vh;
+            position: relative;
+            background: #a8e063;
+            display: flex;
+            align-items: flex-end;
+            overflow: hidden;
+            border-top: 5px solid #7bc62d;
+            transition: all 0.5s;
+        }
+
+        .road {
+            width: 100%;
+            height: 120px;
+            background: #555;
+            position: relative;
+            display: flex;
+            align-items: center;
+            transition: all 0.5s;
+        }
+
+        .road.default-road::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: repeating-linear-gradient(90deg, #fff 0, #fff 40px, transparent 40px, transparent 80px);
+            transform: translateY(-50%);
+        }
+
+        .character-wrapper {
+            position: absolute;
+            left: 0;
+            bottom: 30px;
+            width: 80px;
+            height: 80px;
+            transition: left 1s linear, bottom 1s linear;
+            z-index: 20;
+        }
+
+        .character-icon {
+            font-size: 4rem;
+            display: block;
+            animation: bounce 0.5s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from {
+                transform: translateY(0);
+            }
+
+            to {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* Objects */
+        .landscape-obj {
+            position: absolute;
+            font-size: 3rem;
+            bottom: 125px;
+        }
+
+        /* Basketball */
+        body.theme-basketball {
+            background: linear-gradient(180deg, #ffeaa7 0%, #fab1a0 100%);
+        }
+
+        body.theme-basketball .road-container {
+            background: #e1b12c;
+            border-top: 10px solid #c23616;
+            background-image: repeating-linear-gradient(90deg, transparent 0, transparent 40px, rgba(0, 0, 0, 0.05) 40px, rgba(0, 0, 0, 0.05) 42px);
+        }
+
+        body.theme-basketball .road {
+            background: transparent;
+            height: 150px;
+            border-top: 4px solid white;
+            border-bottom: 4px solid white;
+        }
+
+        body.theme-basketball .landscape-obj {
+            display: none;
+        }
+
+        .hoop-structure {
+            display: none;
+            position: absolute;
+            right: 20px;
+            bottom: 120px;
+            flex-direction: column;
+            align-items: center;
+            z-index: 5;
+        }
+
+        body.theme-basketball .hoop-structure {
+            display: flex;
+        }
+
+        /* Baseball */
+        body.theme-baseball {
+            background: linear-gradient(180deg, #2980b9 0%, #6dd5fa 100%);
+        }
+
+        body.theme-baseball .road-container {
+            display: none;
+        }
+
+        /* Hide normal road */
+        body.theme-baseball .baseball-field {
+            display: block;
+        }
+
+        body.theme-baseball .scoreboard {
+            display: block;
+        }
+
+        body.theme-baseball .landscape-obj {
+            display: none;
+        }
+
+        .baseball-field {
+            display: none;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60vh;
+            background: #27ae60;
+            overflow: hidden;
+        }
+
+        .infield-dirt {
+            position: absolute;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120vw;
+            height: 120vw;
+            background: #d35400;
+            border-radius: 50%;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .infield-grass {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70vw;
+            height: 70vw;
+            background: #27ae60;
+            border-radius: 15px;
+            transform-origin: center bottom;
+            transform: translateX(-50%) rotate(45deg) scaleY(0.6);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2) inset;
+        }
+
+        .base {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: white;
+            transform: rotate(45deg);
+            box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+
+        /* JS updates baseball char position */
+        .char-baseball {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            font-size: 3rem;
+            z-index: 30;
+            transition: all 1s linear;
+        }
+
+        .scoreboard {
+            display: none;
+            position: absolute;
+            top: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 220px;
+            background: #2c3e50;
+            border: 5px solid #34495e;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            color: #f1c40f;
+            font-family: monospace;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .sb-score {
+            font-size: 2rem;
+            background: black;
+            border: 2px solid #555;
+            padding: 5px;
+            margin-top: 5px;
+        }
+
+        /* Finish Overlay */
+        .finish-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            color: white;
+        }
+
+        .finish-overlay.active {
+            display: flex;
+        }
+
+        .btn-restart {
+            margin-top: 20px;
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            font-family: 'Jua';
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Setup Screen (with Back Button) -->
+    <div id="setupScreen">
+        <!-- Floating Back Button (To Index) -->
+        <a href="index.html" class="btn-back-floating">🔙</a>
+
+        <h1 style="margin-bottom:30px; color:#66a6ff;">⏳ 얼마나 남았을까?</h1>
+        <div class="input-group">
+            <label>종료 시간</label>
+            <input type="time" id="endTimeInput">
+        </div>
+        <div class="input-group">
+            <div class="mode-selector">
+                <button class="mode-btn selected" onclick="selectMode('car', '🚗')" data-type="car">🚗</button>
+                <button class="mode-btn" onclick="selectMode('bus', '🚌')" data-type="bus">🚌</button>
+                <button class="mode-btn" onclick="selectMode('food', '🍔')" data-type="food">🍔</button>
+                <button class="mode-btn" onclick="selectMode('basketball', '🏀')" data-type="basketball">🏀</button>
+                <button class="mode-btn" onclick="selectMode('baseball', '⚾')" data-type="baseball">⚾</button>
+            </div>
+        </div>
+
+        <button class="btn-start" onclick="startTimer()">시작하기! 🚀</button>
+    </div>
+
+    <!-- Timer Screen -->
+    <div id="timerScreen">
+        <!-- Floating Back Button (To Setup) -->
+        <button class="btn-back-floating" onclick="stopTimer()"
+            style="background:rgba(255,255,255,0.3); color:#fff; border-color:white;">🔙</button>
+
+        <div class="sky">
+            <div class="status-text">
+                <div>남은 시간</div>
+                <div class="time-left" id="timeLeftDisplay">00:00</div>
+            </div>
+
+            <div class="scoreboard">
+                <div style="font-size:0.8rem; margin-bottom:5px;">SCOREBOARD</div>
+                <div class="sb-score">HOME RUN</div>
+            </div>
+
+            <div class="cloud" style="top:10%; animation-duration: 25s">☁️</div>
+            <div class="cloud" style="top:30%; left:50%; animation-duration: 35s">☁️</div>
+        </div>
+
+        <!-- Normal Road (Car, Bus, B-ball) -->
+        <div class="road-container">
+            <div class="landscape-obj" style="left:10%">🌳</div>
+            <div class="landscape-obj" style="left:40%">🏡</div>
+            <div class="landscape-obj" style="left:70%">🌲</div>
+
+            <!-- Basketball Hoop -->
+            <div class="hoop-structure">
+                <div
+                    style="width:80px; height:60px; background:white; border:2px solid #333; display:flex; justify-content:center; align-items:flex-end;">
+                    <div style="width:30px; height:25px; border:2px solid #b00; border-bottom:none;"></div>
+                </div>
+                <div style="width:40px; height:5px; background:#d35400; margin-top:-5px;"></div>
+                <div
+                    style="width:35px; height:30px; border:1px solid #ddd; border-top:none; background: repeating-linear-gradient(45deg, #fff 0, #fff 1px, transparent 1px, transparent 8px);">
+                </div>
+                <div
+                    style="width:10px; height:150px; background:#555; position:absolute; right:-20px; top:30px; z-index:-1;">
+                </div>
+            </div>
+
+            <div class="road default-road" id="roadElement">
+                <div class="finish-marker" id="finishMarker"
+                    style="position:absolute; right:20px; bottom:40px; font-size:3rem;">🏁</div>
+            </div>
+            <div class="character-wrapper" id="character">
+                <span class="character-icon" id="charIcon">🚗</span>
+            </div>
+        </div>
+
+        <!-- Baseball Field -->
+        <div class="baseball-field" id="baseballField">
+            <div class="infield-dirt">
+                <!-- Calculated positions simplified for display -->
+            </div>
+            <div class="infield-grass"></div>
+
+            <!-- Bases are static (visual) -->
+            <div class="base" style="bottom: 35%; right: 20%;"></div> <!-- 1st -->
+            <div class="base" style="top: 40%; left: 50%; transform:translate(-50%,0) rotate(45deg);"></div>
+            <!-- 2nd -->
+            <div class="base" style="bottom: 35%; left: 20%;"></div> <!-- 3rd -->
+
+            <div class="base" style="bottom: 5%; left: 50%; transform:translate(-50%,0); width:40px; height:40px; 
+                 clip-path: polygon(50% 0, 100% 50%, 100% 100%, 0 100%, 0 50%); background:white;"></div> <!-- Home -->
+
+            <div class="char-baseball" id="baseChar">⚾</div>
+        </div>
+    </div>
+
+    <!-- Finish Overlay -->
+    <div class="finish-overlay" id="finishOverlay">
+        <div style="font-size:5rem; margin-bottom:20px;">🎊</div>
+        <h1 style="font-size:3rem;">도착!</h1>
+        <button class="btn-restart" onclick="resetTimer()">다시 하기</button>
+        <button class="btn-restart" style="background:#55efc4; margin-top:10px;" onclick="location.href='index.html'">칭찬
+            스티커</button>
+    </div>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let selectedIcon = '🚗';
+        let timerInterval = null;
+        let endTime = null;
+        let totalDuration = 0;
+        let isBaseball = false;
+
+        const now = new Date();
+        now.setMinutes(now.getMinutes() + 30);
+        document.getElementById('endTimeInput').value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+        function selectMode(type, icon) {
+            selectedIcon = icon;
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+            document.querySelector(`.mode-btn[data-type="${type}"]`).classList.add('selected');
+
+            document.body.className = '';
+            document.getElementById('roadElement').className = 'road';
+            isBaseball = false;
+
+            if (type === 'basketball') {
+                document.body.classList.add('theme-basketball');
+                document.getElementById('finishMarker').textContent = '';
+            } else if (type === 'baseball') {
+                document.body.classList.add('theme-baseball');
+                isBaseball = true;
+            } else {
+                document.getElementById('roadElement').classList.add('default-road');
+                document.getElementById('finishMarker').textContent = '🏁';
+            }
+        }
+
+        function playFanfare() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            [523, 659, 784, 1046].forEach((f, i) => {
+                const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+                o.frequency.value = f; g.gain.setValueAtTime(0.2, now + i * 0.2); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.2 + 0.5);
+                o.connect(g); g.connect(audioCtx.destination); o.start(now + i * 0.2); o.stop(now + i * 0.2 + 0.6);
+            });
+        }
+
+        function startTimer() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const val = document.getElementById('endTimeInput').value;
+            if (!val) return alert('시간을 입력하세요');
+
+            const [h, m] = val.split(':').map(Number);
+            endTime = new Date(); endTime.setHours(h); endTime.setMinutes(m); endTime.setSeconds(0);
+            if (endTime < new Date()) return alert('미래 시간을 입력하세요');
+
+            totalDuration = endTime - new Date();
+
+            document.getElementById('setupScreen').style.display = 'none';
+            document.getElementById('timerScreen').style.display = 'flex';
+            document.getElementById('charIcon').textContent = selectedIcon;
+
+            updateTimer();
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function stopTimer() { clearInterval(timerInterval); document.getElementById('timerScreen').style.display = 'none'; document.getElementById('setupScreen').style.display = 'flex'; }
+        function resetTimer() { document.getElementById('finishOverlay').classList.remove('active'); stopTimer(); }
+
+        function updateTimer() {
+            const left = endTime - new Date();
+            if (left <= 0) return finishTimer();
+
+            let p = 1 - (left / totalDuration);
+            p = Math.max(0, Math.min(1, p));
+
+            const m = Math.floor(left / 60000);
+            const s = Math.floor((left % 60000) / 1000);
+            document.getElementById('timeLeftDisplay').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+            if (isBaseball) {
+                updateBaseballPos(p);
+            } else {
+                document.getElementById('character').style.left = (p * 80) + '%';
+            }
+        }
+
+        function updateBaseballPos(p) {
+            const char = document.getElementById('baseChar');
+            let x, y;
+
+            // Home(50,5) -> 1st(80,35) -> 2nd(50,65) -> 3rd(20,35) -> Home(50,5)
+            // Using time segments 0.25 each
+
+            if (p < 0.25) { // Home -> 1st
+                let localP = p / 0.25;
+                x = 50 + (30 * localP);
+                y = 5 + (30 * localP);
+            } else if (p < 0.5) { // 1st -> 2nd
+                let localP = (p - 0.25) / 0.25;
+                x = 80 - (30 * localP);
+                y = 35 + (30 * localP);
+            } else if (p < 0.75) { // 2nd -> 3rd
+                let localP = (p - 0.5) / 0.25;
+                x = 50 - (30 * localP);
+                y = 65 - (30 * localP);
+            } else { // 3rd -> Home
+                let localP = (p - 0.75) / 0.25;
+                x = 20 + (30 * localP);
+                y = 35 - (30 * localP);
+            }
+            char.style.left = `calc(${x}% - 30px)`;
+            char.style.bottom = `calc(${y}% - 30px)`;
+        }
+
+        function finishTimer() {
+            clearInterval(timerInterval);
+            document.getElementById('timeLeftDisplay').textContent = "00:00";
+            if (isBaseball) {
+                document.getElementById('baseChar').style.left = 'calc(50% - 30px)';
+                document.getElementById('baseChar').style.bottom = 'calc(5% - 30px)';
+            } else {
+                document.getElementById('character').style.left = '80%';
+            }
+            document.getElementById('finishOverlay').classList.add('active');
+            playFanfare();
+        }
+    </script>
+</body>
+
+</html>

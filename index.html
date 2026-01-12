@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🌟 칭찬 스티커 - 우리 아이 칭찬 보드 🌟</title>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Black+Han+Sans&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Jua', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            overflow-x: hidden;
+            position: relative;
+            /* 모바일에서 스크롤 방지 (필요 시) */
+            overscroll-behavior-y: none;
+        }
+
+        /* Floating stars background */
+        .stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .floating-star {
+            position: absolute;
+            font-size: 2rem;
+            animation: floatStar 8s ease-in-out infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes floatStar {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-30px) rotate(180deg);
+            }
+        }
+
+        /* Main container */
+        .container {
+            max-width: 600px;
+            /* 모바일 최적화 폭 */
+            margin: 0 auto;
+            padding: 15px;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Settings Button (Top Right) */
+        .settings-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #fff;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Timer Link Button (Top Left) */
+        .timer-btn {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #fff;
+            cursor: pointer;
+            text-decoration: none;
+            /* 링크 밑줄 제거 */
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 20px 0 10px;
+        }
+
+        .header h1 {
+            font-family: 'Black Han Sans', sans-serif;
+            font-size: 2.2rem;
+            color: #fff;
+            text-shadow: 3px 3px 0 #ff6b6b, 5px 5px 0 #feca57;
+            margin-bottom: 5px;
+        }
+
+        .child-name {
+            font-size: 1.5rem;
+            color: #ffeaa7;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .child-avatar {
+            width: 80px;
+            /* 조금 작게 조정 */
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #74b9ff, #0984e3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin: 0 auto 10px;
+            border: 4px solid #fff;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Progress bar */
+        .progress-container {
+            margin: 15px 0 10px;
+            text-align: center;
+        }
+
+        .progress-text {
+            font-size: 1.4rem;
+            color: #fff;
+            margin-bottom: 8px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .progress-bar {
+            height: 30px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00b894, #00cec9, #0984e3, #6c5ce7, #a29bfe);
+            background-size: 200% 100%;
+            animation: gradientMove 2s linear infinite;
+            border-radius: 25px;
+            transition: width 0.5s ease;
+        }
+
+        /* Sticker board */
+        .sticker-board {
+            flex: 1;
+            /* 남은 공간 차지 */
+            background: linear-gradient(145deg, #fff9e6, #fff5cc);
+            border-radius: 25px;
+            padding: 15px;
+            /* 패딩 축소 */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 6px solid #ffd93d;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin-bottom: 20px;
+            /* 버튼 공간 확보 */
+        }
+
+        .sticker-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            /* 간격 축소 */
+            width: 100%;
+            /* 너비 명시 */
+        }
+
+        .sticker-slot {
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #e0e0e0, #f5f5f5);
+            border: 3px dashed #bbb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            /* 폰트 크기 축소 */
+            position: relative;
+            box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            /* 넘침 방지 */
+        }
+
+        .sticker-slot.filled {
+            background: linear-gradient(145deg, #ffd93d, #ff9f43);
+            border: 3px solid #f39c12;
+            box-shadow: 0 5px 15px rgba(255, 159, 67, 0.4), inset 0 2px 5px rgba(255, 255, 255, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .sticker-slot.filled::after {
+            content: '⭐';
+            font-size: 2rem;
+            /* 별 크기 축소 */
+            animation: starSpin 3s linear infinite;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sticker-slot.empty::after {
+            content: attr(data-number);
+            font-size: 1.1rem;
+            /* 숫자 크기 축소 */
+            color: #999;
+            font-weight: bold;
+        }
+
+        /* Buttons (Fixed Bottom) */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            padding: 10px 5px;
+            margin-top: auto;
+            /* 하단으로 밀기 */
+        }
+
+        .btn {
+            flex: 1;
+            /* 1:1 비율로 꽉 채우기 */
+            padding: 25px 0;
+            font-size: 1.5rem;
+            font-family: 'Jua', sans-serif;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: transform 0.1s;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-praise {
+            background: linear-gradient(145deg, #00b894, #00d2d3);
+            color: white;
+            border-bottom: 6px solid #00917c;
+        }
+
+        .btn-minus {
+            background: linear-gradient(145deg, #ff6b6b, #ee5a5a);
+            color: white;
+            border-bottom: 6px solid #d63031;
+        }
+
+        .btn-icon {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        /* Settings Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: #fff;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 25px;
+            padding: 25px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .modal-title {
+            font-size: 1.6rem;
+            color: #2d3436;
+        }
+
+        .modal-close {
+            background: #f1f2f6;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #636e72;
+        }
+
+        /* Stats grid in modal */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid #e1e1e1;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2d3436;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #636e72;
+        }
+
+        /* History list in modal */
+        .history-list {
+            margin-top: 10px;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #f1f2f6;
+            gap: 15px;
+        }
+
+        .history-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .history-icon.praise {
+            background: #d4f8e8;
+        }
+
+        .history-icon.minus {
+            background: #ffe0e0;
+        }
+
+        .history-icon.gift {
+            background: #fff3d4;
+        }
+
+        .history-info {
+            flex: 1;
+        }
+
+        .history-text {
+            font-size: 1rem;
+            color: #2d3436;
+            margin-bottom: 3px;
+        }
+
+        .history-date {
+            font-size: 0.8rem;
+            color: #b2bec3;
+        }
+
+        .btn-reset-data {
+            width: 100%;
+            padding: 15px;
+            background: #fab1a0;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            margin-top: 20px;
+            font-family: 'Jua', sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        /* Animations (기존 애니메이션 CSS 유지) */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ... (중복되지 않는 필요한 애니메이션 키프레임은 기존 CSS 활용 가정) ... */
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes starSpin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        /* Praise/Dokkaebi Overlays */
+        .overlay-center {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .overlay-center.active {
+            display: flex;
+            animation: fadeIn 0.3s;
+        }
+
+        .emoji-large {
+            font-size: 8rem;
+            margin-bottom: 20px;
+            animation: bounce 1s infinite;
+        }
+
+        .text-large {
+            font-size: 2.5rem;
+            color: #fff;
+            font-weight: bold;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        .text-sub {
+            font-size: 1.5rem;
+            color: #dfe6e9;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Background stars -->
+    <div class="stars-container" id="starsContainer"></div>
+
+    <!-- Lightning effect -->
+    <div class="lightning" id="lightning"></div>
+
+    <div class="container">
+        <!-- Timer Button (Top Left) -->
+        <a href="timer.html" class="timer-btn">⏳</a>
+
+        <!-- Settings Button -->
+        <div class="settings-btn" onclick="openSettings()">⚙️</div>
+
+        <!-- Header -->
+        <header class="header">
+            <div class="child-avatar">👦</div>
+            <h1>칭찬 스티커</h1>
+            <p class="child-name">우리 아들 최고! 💪</p>
+
+            <!-- Progress -->
+            <div class="progress-container">
+                <p class="progress-text">⭐ <span id="currentCount">0</span> / 10 모음</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sticker Board -->
+        <div class="sticker-board">
+            <div class="sticker-grid" id="stickerGrid">
+                <!-- Stickers JS generated -->
+            </div>
+        </div>
+
+        <!-- Action Buttons (Bottom) -->
+        <div class="action-buttons">
+            <button class="btn btn-praise" onclick="addPraise()">
+                <div class="btn-icon">👍</div>
+                <div>잘했어요</div>
+            </button>
+            <button class="btn btn-minus" onclick="removePraise()">
+                <div class="btn-icon">👹</div>
+                <div>잘못했어요</div>
+            </button>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="modal-close" onclick="closeSettings()">🔙</button>
+                <div class="modal-title" style="flex:1; text-align:center; margin-right:36px;">설정 및 기록</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-icon">🎁</span>
+                    <div class="stat-value" id="totalGifts">0</div>
+                    <div class="stat-label">받은 선물</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon">⭐</span>
+                    <div class="stat-value" id="totalPraises">0</div>
+                    <div class="stat-label">총 칭찬</div>
+                </div>
+            </div>
+
+            <h3 style="margin: 15px 0 10px;">🏆 선물 컬렉션</h3>
+            <div class="trophy-row" id="trophyRow"
+                style="display:flex; flex-wrap:wrap; gap:5px; justify-content:center; margin-bottom:20px;">
+                <!-- Trophies -->
+            </div>
+
+            <h3 style="margin-bottom: 10px;">📜 최근 활동</h3>
+            <div class="history-list" id="historyList">
+                <!-- History Items -->
+            </div>
+
+            <button class="btn-reset-data" onclick="resetAllData()">⚠️ 데이터 초기화</button>
+        </div>
+    </div>
+
+    <!-- Praise Overlay -->
+    <div class="overlay-center" id="praiseOverlay">
+        <div class="emoji-large" id="praiseEmoji">🎉</div>
+        <div class="text-large" id="praiseMessage">참 잘했어요!</div>
+    </div>
+
+    <!-- Dokkaebi Overlay -->
+    <div class="overlay-center" id="dokkaebiOverlay">
+        <div class="emoji-large">👹</div>
+        <div class="text-large" style="color:#ff7675">으르렁!</div>
+        <div class="text-sub">스티커 하나 가져간다!</div>
+    </div>
+
+    <!-- Gift Overlay -->
+    <div class="overlay-center" id="giftOverlay" style="background: rgba(0,0,0,0.9);">
+        <div class="emoji-large">🎁</div>
+        <div class="text-large" style="color:#ffeaa7">축하해!</div>
+        <div class="text-sub">10개를 모두 모았어!</div>
+        <div style="margin-top:30px">
+            <button class="btn" style="background:#a29bfe; color:white; padding:15px 40px;" onclick="closeGift()">다음
+                도전!</button>
+        </div>
+    </div>
+
+    <script>
+        // Sound Effects (Web Audio API)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const soundGen = {
+            playTone: (freq, type, duration, delay = 0, vol = 0.1) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            },
+            praise: () => {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                soundGen.playTone(523.25, 'sine', 0.1, 0, 0.1);
+                soundGen.playTone(659.25, 'sine', 0.1, 0.1, 0.1);
+                soundGen.playTone(783.99, 'sine', 0.1, 0.2, 0.1);
+                soundGen.playTone(1046.50, 'sine', 0.3, 0.3, 0.1);
+            },
+            scary: () => {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                soundGen.playTone(100, 'sawtooth', 0.4, 0, 0.15);
+                soundGen.playTone(110, 'sawtooth', 0.4, 0, 0.15);
+                setTimeout(() => {
+                    soundGen.playTone(80, 'sawtooth', 0.6, 0, 0.2);
+                    soundGen.playTone(85, 'sawtooth', 0.6, 0, 0.2);
+                }, 200);
+            },
+            gift: () => {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = 0;
+                [523.25, 392.00, 329.63, 440.00, 392.00].forEach((f, i) =>
+                    soundGen.playTone(f, 'triangle', 0.2, now + i * 0.15, 0.15));
+                setTimeout(() => {
+                    [493.88, 523.25, 1046.50].forEach((f, i) =>
+                        soundGen.playTone(f, 'triangle', 0.4 + i * 0.2, i * 0.1, 0.15));
+                }, 800);
+            }
+        };
+
+        // Data Management
+        let appData = { currentStickers: 0, totalGifts: 0, totalPraises: 0, startDate: null, history: [] };
+
+        function loadData() {
+            const saved = localStorage.getItem('praiseAppData');
+            if (saved) appData = JSON.parse(saved);
+            else {
+                appData.startDate = new Date().toISOString().split('T')[0];
+                saveData();
+            }
+        }
+
+        function saveData() { localStorage.setItem('praiseAppData', JSON.stringify(appData)); }
+
+        // Settings Modal Controls
+        function openSettings() {
+            updateStats();
+            renderHistory();
+            renderTrophies();
+            document.getElementById('settingsModal').classList.add('active');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        // Core Functions
+        function init() {
+            loadData();
+            createStars();
+            renderStickers();
+            updateProgress();
+        }
+
+        function createStars() {
+            const container = document.getElementById('starsContainer');
+            const starEmojis = ['⭐', '✨', '🌟', '💫'];
+            for (let i = 0; i < 15; i++) {
+                const star = document.createElement('div');
+                star.className = 'floating-star';
+                star.textContent = starEmojis[Math.floor(Math.random() * starEmojis.length)];
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 5 + 's';
+                star.style.animationDuration = (5 + Math.random() * 5) + 's';
+                container.appendChild(star);
+            }
+        }
+
+        function renderStickers() {
+            const grid = document.getElementById('stickerGrid');
+            grid.innerHTML = '';
+            for (let i = 1; i <= 10; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'sticker-slot ' + (i <= appData.currentStickers ? 'filled' : 'empty');
+                slot.setAttribute('data-number', i);
+                grid.appendChild(slot);
+            }
+        }
+
+        function updateProgress() {
+            document.getElementById('progressFill').style.width = (appData.currentStickers * 10) + '%';
+            document.getElementById('currentCount').textContent = appData.currentStickers;
+        }
+
+        function updateStats() {
+            document.getElementById('totalGifts').textContent = appData.totalGifts;
+            document.getElementById('totalPraises').textContent = appData.totalPraises;
+        }
+
+        function renderTrophies() {
+            const row = document.getElementById('trophyRow');
+            row.innerHTML = '';
+            if (appData.totalGifts === 0) row.innerHTML = '<span style="color:#aaa;">아직 선물이 없어요</span>';
+            for (let i = 0; i < appData.totalGifts; i++) {
+                const t = document.createElement('span');
+                t.textContent = '🏆';
+                t.style.fontSize = '2rem';
+                row.appendChild(t);
+            }
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            if (appData.history.length === 0) {
+                list.innerHTML = '<div style="text-align:center; color:#aaa; padding:20px;">기록이 없습니다</div>';
+                return;
+            }
+            list.innerHTML = appData.history.slice(0, 20).map(item => {
+                let iconClass = item.type;
+                let icon = item.type === 'praise' ? '👍' : (item.type === 'minus' ? '👹' : '🎁');
+                return `
+                    <div class="history-item">
+                        <div class="history-icon ${iconClass}">${icon}</div>
+                        <div class="history-info">
+                            <div class="history-text">${item.text}</div>
+                            <div class="history-date">${item.displayDate}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addHistory(type, text) {
+            const now = new Date();
+            appData.history.unshift({
+                type, text, date: now.toISOString(),
+                displayDate: `${now.getMonth() + 1}/${now.getDate()} ${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}`
+            });
+            if (appData.history.length > 50) appData.history.pop();
+        }
+
+        // Actions
+        const praiseMessages = ["최고야!", "멋져!", "대단해!", "훌륭해!", "사랑해!"];
+        const praiseEmojis = ["👏", "🥰", "🎉", "🌟", "👍"];
+
+        function addPraise() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            if (appData.currentStickers >= 10) { showGift(); return; }
+
+            appData.currentStickers++;
+            appData.totalPraises++;
+            addHistory('praise', '칭찬 받았어요!');
+            saveData();
+
+            renderStickers();
+            updateProgress();
+
+            // Animation
+            const msg = praiseMessages[Math.floor(Math.random() * praiseMessages.length)];
+            const emj = praiseEmojis[Math.floor(Math.random() * praiseEmojis.length)];
+            document.getElementById('praiseMessage').textContent = msg;
+            document.getElementById('praiseEmoji').textContent = emj;
+
+            const overlay = document.getElementById('praiseOverlay');
+            overlay.classList.add('active');
+            soundGen.praise(); // Sound
+
+            setTimeout(() => overlay.classList.remove('active'), 2000);
+
+            if (appData.currentStickers >= 10) setTimeout(showGift, 2200);
+        }
+
+        function removePraise() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            if (appData.currentStickers <= 0) return;
+
+            const overlay = document.getElementById('dokkaebiOverlay');
+            overlay.classList.add('active');
+            soundGen.scary(); // Sound
+
+            setTimeout(() => {
+                overlay.classList.remove('active');
+                appData.currentStickers--;
+                addHistory('minus', '스티커 차감...');
+                saveData();
+                renderStickers();
+                updateProgress();
+            }, 2000);
+        }
+
+        function showGift() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const overlay = document.getElementById('giftOverlay');
+            overlay.classList.add('active');
+            soundGen.gift(); // Sound
+
+            appData.totalGifts++;
+            addHistory('gift', `${appData.totalGifts}번째 선물 달성!`);
+            saveData();
+        }
+
+        function closeGift() {
+            document.getElementById('giftOverlay').classList.remove('active');
+            appData.currentStickers = 0;
+            saveData();
+            renderStickers();
+            updateProgress();
+        }
+
+        function resetAllData() {
+            if (confirm("모든 칭찬 기록과 선물이 사라집니다. 정말 초기화 할까요?")) {
+                localStorage.removeItem('praiseAppData');
+                location.reload();
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+
+</html>
